@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pape Mbaye Gaye — Développeur Frontend & UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #080C14;
+    --bg2:      #0D1420;
+    --card:     #111827;
+    --blue:     #3B82F6;
+    --blue2:    #60A5FA;
+    --amber:    #F59E0B;
+    --amber2:   #FCD34D;
+    --white:    #F8FAFC;
+    --gray:     #94A3B8;
+    --border:   rgba(59,130,246,.15);
+    --glow:     rgba(59,130,246,.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Cursor custom ───────────────────────────────── */
+  .cursor {
+    position: fixed; top: 0; left: 0; z-index: 9999;
+    width: 12px; height: 12px;
+    background: var(--amber);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: transform .1s, width .2s, height .2s, background .2s;
+    mix-blend-mode: difference;
+  }
+  .cursor.hover { width: 40px; height: 40px; background: var(--blue); }
+
+  /* ── Noise overlay ───────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: .4;
+  }
+
+  /* ── NAV ─────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 4rem;
+    background: rgba(8,12,20,.8);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.1rem;
+    color: var(--white);
+    letter-spacing: -.02em;
+  }
+  .nav-logo span { color: var(--amber); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-size: .85rem; font-weight: 500;
+    color: var(--gray); text-decoration: none;
+    letter-spacing: .05em; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  /* ── HERO ────────────────────────────────────────── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    padding: 8rem 4rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute; top: -20%; right: -10%;
+    width: 600px; height: 600px;
+    background: radial-gradient(ellipse, rgba(59,130,246,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute; bottom: -10%; left: 20%;
+    width: 400px; height: 400px;
+    background: radial-gradient(ellipse, rgba(245,158,11,.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: var(--glow); border: 1px solid var(--border);
+    border-radius: 100px; padding: .4rem 1rem;
+    font-size: .78rem; font-weight: 500; color: var(--blue2);
+    letter-spacing: .06em; text-transform: uppercase;
+    margin-bottom: 2rem;
+    animation: fadeUp .6s ease both;
+  }
+  .hero-tag::before {
+    content: ''; width: 7px; height: 7px;
+    background: var(--amber); border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .4; transform: scale(.7); }
+  }
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 800; line-height: 1;
+    letter-spacing: -.04em;
+    animation: fadeUp .7s .1s ease both;
+  }
+  .hero-name .highlight {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--blue);
+  }
+  .hero-subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--gray); font-weight: 300;
+    max-width: 540px; line-height: 1.6;
+    margin: 1.5rem 0 2.5rem;
+    animation: fadeUp .7s .2s ease both;
+  }
+  .hero-subtitle strong { color: var(--white); font-weight: 500; }
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp .7s .3s ease both;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: var(--blue); color: #fff;
+    padding: .85rem 2rem; border-radius: 100px;
+    font-weight: 600; font-size: .9rem;
+    text-decoration: none; transition: all .25s;
+    border: 1px solid var(--blue);
+  }
+  .btn-primary:hover { background: var(--blue2); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(59,130,246,.3); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: transparent; color: var(--white);
+    padding: .85rem 2rem; border-radius: 100px;
+    font-weight: 500; font-size: .9rem;
+    text-decoration: none; transition: all .25s;
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--blue); color: var(--blue2); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: 3rem; margin-top: 5rem;
+    animation: fadeUp .7s .4s ease both;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800; color: var(--white);
+  }
+  .stat-num span { color: var(--amber); }
+  .stat-label { font-size: .78rem; color: var(--gray); text-transform: uppercase; letter-spacing: .08em; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTIONS communes ───────────────────────────── */
+  section { padding: 6rem 4rem; position: relative; }
+  .section-tag {
+    font-size: .75rem; font-weight: 600;
+    color: var(--amber); letter-spacing: .12em;
+    text-transform: uppercase; margin-bottom: .75rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800; letter-spacing: -.03em;
+    line-height: 1.1; margin-bottom: 1rem;
+  }
+  .section-sub {
+    font-size: 1rem; color: var(--gray);
+    max-width: 520px; line-height: 1.7;
+    margin-bottom: 3.5rem;
+  }
+
+  /* ── ABOUT ───────────────────────────────────────── */
+  #about { background: var(--bg2); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: start;
+  }
+  .about-text p {
+    color: var(--gray); line-height: 1.8; margin-bottom: 1rem;
+    font-size: .95rem;
+  }
+  .about-text p strong { color: var(--white); }
+  .skills-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .skill-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.25rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .skill-item:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .skill-name { font-size: .85rem; font-weight: 500; margin-bottom: .5rem; }
+  .skill-bar-bg { height: 4px; background: rgba(255,255,255,.06); border-radius: 4px; }
+  .skill-bar-fill {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--blue), var(--amber));
+    transition: width 1s ease;
+  }
+  .skill-pct { font-size: .72rem; color: var(--gray); margin-top: .3rem; }
+
+  /* ── EXPÉRIENCES ─────────────────────────────────── */
+  #experience { background: var(--bg); }
+  .exp-list { display: flex; flex-direction: column; gap: 1.5rem; max-width: 800px; }
+  .exp-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+    position: relative; overflow: hidden;
+    transition: border-color .25s, transform .25s;
+  }
+  .exp-card::before {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--blue), var(--amber));
+  }
+  .exp-card:hover { border-color: rgba(59,130,246,.4); transform: translateX(4px); }
+  .exp-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .exp-role { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; }
+  .exp-company { color: var(--blue2); font-size: .9rem; font-weight: 500; margin-top: .2rem; }
+  .exp-date {
+    background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.2);
+    color: var(--amber2); font-size: .75rem; font-weight: 600;
+    padding: .3rem .8rem; border-radius: 100px; white-space: nowrap;
+  }
+  .exp-bullets { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+  .exp-bullets li {
+    font-size: .88rem; color: var(--gray); line-height: 1.6;
+    padding-left: 1.2rem; position: relative;
+  }
+  .exp-bullets li::before {
+    content: '▸'; position: absolute; left: 0;
+    color: var(--blue); font-size: .7rem; top: .2rem;
+  }
+
+  /* ── PROJETS ─────────────────────────────────────── */
+  #projects { background: var(--bg2); }
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  .project-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden;
+    transition: border-color .25s, transform .25s;
+    display: flex; flex-direction: column;
+  }
+  .project-card:hover { border-color: rgba(59,130,246,.4); transform: translateY(-4px); }
+  .project-thumb {
+    height: 180px; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .project-card:nth-child(1) .project-thumb { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); }
+  .project-card:nth-child(2) .project-thumb { background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); }
+  .project-card:nth-child(3) .project-thumb { background: linear-gradient(135deg, #0d0d0d, #1a1a1a, #2d2d2d); }
+  .project-card:nth-child(4) .project-thumb { background: linear-gradient(135deg, #0a1628, #0d2137, #102847); }
+  .project-icon {
+    font-family: 'Syne', sans-serif;
+    font-size: 3.5rem; font-weight: 800;
+    color: rgba(255,255,255,.08);
+    user-select: none;
+  }
+  .project-badge {
+    position: absolute; top: 1rem; right: 1rem;
+    background: rgba(59,130,246,.15); border: 1px solid rgba(59,130,246,.3);
+    color: var(--blue2); font-size: .7rem; font-weight: 600;
+    padding: .25rem .7rem; border-radius: 100px;
+    letter-spacing: .05em; text-transform: uppercase;
+  }
+  .project-badge.live { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.3); color: #6EE7B7; }
+  .project-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+  .project-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 700; margin-bottom: .5rem;
+  }
+  .project-desc { font-size: .85rem; color: var(--gray); line-height: 1.6; margin-bottom: 1.25rem; flex: 1; }
+  .project-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
+  .tag {
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    color: var(--gray); font-size: .72rem; font-weight: 500;
+    padding: .2rem .6rem; border-radius: 6px;
+  }
+  .project-link {
+    display: inline-flex; align-items: center; gap: .4rem;
+    color: var(--blue2); font-size: .82rem; font-weight: 600;
+    text-decoration: none; transition: gap .2s, color .2s;
+  }
+  .project-link:hover { gap: .7rem; color: var(--white); }
+
+  /* ── OUTILS ──────────────────────────────────────── */
+  #tools { background: var(--bg); }
+  .tools-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 1rem;
+  }
+  .tool-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem 1rem;
+    text-align: center; transition: all .25s;
+  }
+  .tool-card:hover { border-color: var(--amber); transform: translateY(-3px); }
+  .tool-icon { font-size: 1.8rem; margin-bottom: .5rem; }
+  .tool-name { font-size: .8rem; font-weight: 600; color: var(--white); }
+  .tool-level { font-size: .7rem; color: var(--gray); margin-top: .2rem; }
+
+  /* ── CONTACT ─────────────────────────────────────── */
+  #contact { background: var(--bg2); }
+  .contact-wrapper {
+    max-width: 640px; margin: 0 auto; text-align: center;
+  }
+  .contact-wrapper .section-title { font-size: clamp(2rem, 4vw, 3.5rem); }
+  .contact-email {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    color: var(--blue2); margin: 2rem 0;
+    font-weight: 700;
+  }
+  .contact-links { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+  .contact-link {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--gray); padding: .75rem 1.5rem;
+    border-radius: 100px; font-size: .85rem; font-weight: 500;
+    text-decoration: none; transition: all .2s;
+  }
+  .contact-link:hover { border-color: var(--blue); color: var(--white); transform: translateY(-2px); }
+
+  /* ── FOOTER ──────────────────────────────────────── */
+  footer {
+    text-align: center; padding: 2rem 4rem;
+    border-top: 1px solid var(--border);
+    font-size: .8rem; color: var(--gray);
+  }
+
+  /* ── Responsive ──────────────────────────────────── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero { padding: 7rem 1.5rem 3rem; }
+    .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .skills-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PMG<span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#experience">Expérience</a></li>
+    <li><a href="#projects">Projets</a></li>
+    <li><a href="#tools">Outils</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-tag">Disponible — Stage & Emploi · Dakar</div>
+  <h1 class="hero-name">
+    Pape Mbaye<br>
+    <span class="highlight">Gaye</span>
+  </h1>
+  <p class="hero-subtitle">
+    <strong>Développeur Frontend Junior & Designer UI/UX</strong> basé à Dakar.
+    Je crée des interfaces web modernes, réactives et esthétiques.
+    Passionné par les outils IA et la transformation digitale en Afrique.
+  </p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn-primary">Voir mes projets ↓</a>
+    <a href="https://github.com/papembaye25" target="_blank" class="btn-secondary">GitHub →</a>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">3<span>+</span></div>
+      <div class="stat-label">Projets réalisés</div>
+    </div>
+    <div>
+      <div class="stat-num">1<span></div>
+      <div class="stat-label">Site en production</div>
+    </div>
+    <div>
+      <div class="stat-num">L3<span></span></div>
+      <div class="stat-label">Génie Logiciel · ISI</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-tag">À propos</div>
+  <h2 class="section-title">Builder, curieux,<br>orienté résultats.</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>Étudiant en <strong>Licence 3 Génie Logiciel à l'ISI de Dakar</strong>, titulaire d'un BTS Informatique Industrielle et Réseaux (CFPT Sénégal Japon). Je conçois des interfaces web modernes qui allient esthétique et performance.</p>
+      <p>J'ai réalisé la <strong>maquette UI/UX complète du site wutkoo.com</strong> avec Google Stitch, dont j'assure actuellement la maintenance technique et la gestion des réseaux sociaux.</p>
+      <p>Passionné par les <strong>outils IA</strong> — Google Stitch, Figma AI, Claude — que j'intègre dans mon workflow pour produire plus vite et mieux. J'apprends en continu : JavaScript avancé, React, WordPress.</p>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-item">
+        <div class="skill-name">HTML5 / CSS3</div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:92%"></div></div>
+        <div class="skill-pct">Avancé</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Bootstrap</div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:88%"></div></div>
+        <div class="skill-pct">Avancé</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">PHP / Laravel</div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div>
+        <div class="skill-pct">Intermédiaire+</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">MySQL / SQL</div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div>
+        <div class="skill-pct">Intermédiaire+</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">JavaScript</div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:50%"></div></div>
+        <div class="skill-pct">En progression</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Git</div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:65%"></div></div>
+        <div class="skill-pct">Intermédiaire</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">UI/UX Design</div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:75%"></div></div>
+        <div class="skill-pct">Intermédiaire+</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Réseaux TCP/IP</div>
+        <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:72%"></div></div>
+        <div class="skill-pct">Intermédiaire</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPÉRIENCE -->
+<section id="experience">
+  <div class="section-tag">Expérience</div>
+  <h2 class="section-title">Ce que j'ai<br>accompli.</h2>
+  <p class="section-sub">Projets réels, responsabilités concrètes, résultats mesurables.</p>
+  <div class="exp-list">
+
+    <div class="exp-card">
+      <div class="exp-header">
+        <div>
+          <div class="exp-role">Designer UI/UX & Chargé Communication Digitale</div>
+          <div class="exp-company">Wutkoo · wutkoo.com</div>
+        </div>
+        <div class="exp-date">2025 — Présent</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Conception et réalisation de la maquette UI/UX complète du site wutkoo.com avec Google Stitch</li>
+        <li>Maintenance technique du site : mises à jour, corrections et suivi des performances</li>
+        <li>Gestion des réseaux sociaux : création de contenu, publication et animation des communautés</li>
+        <li>Collaboration directe avec l'équipe fondatrice sur la stratégie digitale et le design</li>
+      </ul>
+    </div>
+
+    <div class="exp-card">
+      <div class="exp-header">
+        <div>
+          <div class="exp-role">Employé Polyvalent — Assistance IT & Multiservices</div>
+          <div class="exp-company">Keurgui Shop · Dakar</div>
+        </div>
+        <div class="exp-date">Août 2025 — Fév. 2026</div>
+      </div>
+      <ul class="exp-bullets">
+        <li>Assistance informatique de proximité : dépannage et configuration des équipements</li>
+        <li>Services bureautiques : mise en page de documents, impressions, rédaction</li>
+        <li>Relation client directe : accueil, conseil et fidélisation au quotidien</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJETS -->
+<section id="projects">
+  <div class="section-tag">Projets</div>
+  <h2 class="section-title">Mes réalisations.</h2>
+  <p class="section-sub">Des projets concrets, construits de A à Z.</p>
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-thumb">
+        <div class="project-icon">DS</div>
+        <div class="project-badge live">En ligne</div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">Wutkoo — Maquette & Site</div>
+        <p class="project-desc">Conception UI/UX complète du site wutkoo.com avec Google Stitch. Design responsive, moderne et optimisé pour la conversion.</p>
+        <div class="project-tags">
+          <span class="tag">Google Stitch</span>
+          <span class="tag">UI/UX</span>
+          <span class="tag">Design</span>
+          <span class="tag">Maintenance</span>
+        </div>
+        <a href="https://wutkoo.com" target="_blank" class="project-link">Voir le site →</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-thumb">
+        <div class="project-icon">DC</div>
+        <div class="project-badge">Académique</div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">DocuSen</div>
+        <p class="project-desc">Plateforme web de gestion de demandes de documents administratifs en ligne. Interface responsive avec suivi de statut en temps réel.</p>
+        <div class="project-tags">
+          <span class="tag">PHP</span>
+          <span class="tag">Laravel</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">Bootstrap</span>
+          <span class="tag">HTML5</span>
+        </div>
+        <a href="https://github.com/papembaye25" target="_blank" class="project-link">Voir sur GitHub →</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-thumb">
+        <div class="project-icon">GE</div>
+        <div class="project-badge">Académique</div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">Système Gestion des Enseignants</div>
+        <p class="project-desc">Application web avec tableau de bord administrateur, gestion des profils enseignants, emplois du temps et CRUD complet sécurisé.</p>
+        <div class="project-tags">
+          <span class="tag">PHP</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">HTML5</span>
+          <span class="tag">CSS3</span>
+          <span class="tag">JavaScript</span>
+        </div>
+        <a href="https://github.com/papembaye25" target="_blank" class="project-link">Voir sur GitHub →</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-thumb">
+        <div class="project-icon">CR</div>
+        <div class="project-badge">Académique</div>
+      </div>
+      <div class="project-body">
+        <div class="project-name">Site Web Dynamique CRUD</div>
+        <p class="project-desc">Site web dynamique avec gestion complète des données. Design UI soigné, responsive et centré sur l'expérience utilisateur.</p>
+        <div class="project-tags">
+          <span class="tag">PHP</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">HTML5</span>
+          <span class="tag">CSS3</span>
+        </div>
+        <a href="https://github.com/papembaye25" target="_blank" class="project-link">Voir sur GitHub →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- OUTILS -->
+<section id="tools">
+  <div class="section-tag">Outils & IA</div>
+  <h2 class="section-title">Mon arsenal.</h2>
+  <p class="section-sub">Les outils que j'utilise au quotidien pour concevoir, développer et livrer.</p>
+  <div class="tools-grid">
+    <div class="tool-card">
+      <div class="tool-icon">🎨</div>
+      <div class="tool-name">Google Stitch</div>
+      <div class="tool-level">Maquettes UI</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🖌️</div>
+      <div class="tool-name">Figma & Figma AI</div>
+      <div class="tool-level">Design & Proto</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🤖</div>
+      <div class="tool-name">Claude AI</div>
+      <div class="tool-level">IA avancée</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">💬</div>
+      <div class="tool-name">ChatGPT</div>
+      <div class="tool-level">IA générative</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">⚡</div>
+      <div class="tool-name">VS Code</div>
+      <div class="tool-level">Éditeur</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🐙</div>
+      <div class="tool-name">GitHub</div>
+      <div class="tool-level">Versioning</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🅱️</div>
+      <div class="tool-name">Bootstrap</div>
+      <div class="tool-level">CSS Framework</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🐘</div>
+      <div class="tool-name">Laravel</div>
+      <div class="tool-level">Backend PHP</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🗄️</div>
+      <div class="tool-name">MySQL</div>
+      <div class="tool-level">Base de données</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🐧</div>
+      <div class="tool-name">Linux</div>
+      <div class="tool-level">Administration</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">📱</div>
+      <div class="tool-name">Réseaux sociaux</div>
+      <div class="tool-level">Community Mgt</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🌐</div>
+      <div class="tool-name">WordPress</div>
+      <div class="tool-level">En apprentissage</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-wrapper">
+    <div class="section-tag">Contact</div>
+    <h2 class="section-title">Travaillons<br>ensemble.</h2>
+    <p class="section-sub" style="margin: 0 auto 1rem;">Disponible immédiatement pour un stage ou un poste à Dakar. N'hésitez pas à me contacter.</p>
+    <div class="contact-email">gayepapembaye5@gmail.com</div>
+    <p style="color:var(--gray); font-size:.9rem;">📞 +221 77 700 25 52 · 📍 Dakar, Sénégal</p>
+    <div class="contact-links">
+      <a href="mailto:gayepapembaye5@gmail.com" class="contact-link">✉️ Envoyer un email</a>
+      <a href="https://github.com/papembaye25" target="_blank" class="contact-link">🐙 GitHub</a>
+      <a href="https://wutkoo.com" target="_blank" class="contact-link">🌐 Wutkoo</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 Pape Mbaye Gaye — Développeur Frontend Junior · Dakar, Sénégal</p>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .project-card, .tool-card, .skill-item').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+  });
+
+  // Animate skill bars on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+          bar.style.width = bar.style.width;
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.skills-grid').forEach(el => observer.observe(el));
+
+  // Staggered card animations
+  const cardObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.project-card, .exp-card, .tool-card').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = `opacity .5s ${i * .08}s ease, transform .5s ${i * .08}s ease, border-color .25s, box-shadow .25s`;
+    cardObserver.observe(el);
+  });
+</script>
+</body>
+</html>
